@@ -22,6 +22,17 @@ body{
   overflow:hidden;
   user-select:none;-webkit-user-select:none;
 }
+/* ---------- 加载页 ---------- */
+#loading{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(5,8,24,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  transition:opacity .6s ease;
+}
+#loading.gone{opacity:0;pointer-events:none;}
+.ld-star{font-size:32px;color:var(--gold);animation:ldspin 1.6s linear infinite;}
+.ld-text{font-size:15px;letter-spacing:.3em;text-indent:.3em;color:rgba(247,217,126,.9);}
+@keyframes ldspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 input,textarea{user-select:text;-webkit-user-select:text;}
 canvas{position:fixed;inset:0;display:block;}
 #bg{z-index:0;}
@@ -392,6 +403,11 @@ canvas{position:fixed;inset:0;display:block;}
 </head>
 <body>
 
+<div id="loading">
+  <div class="ld-star">✦</div>
+  <div class="ld-text">正在准备新年礼物…</div>
+</div>
+
 <canvas id="bg"></canvas>
 <canvas id="fx"></canvas>
 
@@ -733,7 +749,13 @@ function drawBg(){
 }
 
 /* ============ 四季场景绘制（真实风景照片 + 缓慢推镜 + 季节粒子） ============ */
-var seasonImgs=[],seasonCache=[null,null,null,null];
+var seasonImgs=[],seasonCache=[null,null,null,null],seasonDone=[false,false,false,false];
+function seasonsReady(){
+  for(var i=0;i<seasonDone.length;i++){
+    if(!seasonDone[i])return false;
+  }
+  return true;
+}
 (function(){
   var urls=["https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/spring.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/summer.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/autumn.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/winter.jpg"];
   for(var si3=0;si3<urls.length;si3++){
@@ -753,7 +775,9 @@ var seasonImgs=[],seasonCache=[null,null,null,null];
         og.addColorStop(1,"rgba(5,8,26,.76)");
         cx2.fillStyle=og;cx2.fillRect(0,0,cw,ch);
         seasonCache[i]=c;
+        seasonDone[i]=true;
       };
+      im.onerror=function(){seasonDone[i]=true;};
       im.src=urls[i];
     })(si3);
   }
@@ -1452,12 +1476,22 @@ function fmtRemain(ms){
   var mi=Math.floor(s/60);s-=mi*60;
   return {d:d,h:h,m:mi,s:s};
 }
+var allReady=false;
+function checkAllReady(){
+  if(!allReady&&photosReady()&&seasonsReady()){
+    allReady=true;
+    stateAt=Date.now();
+    $("#loading").classList.add("gone");
+    setTimeout(function(){$("#loading").style.display="none";},700);
+  }
+}
 function tick(){
   var remain=targetTime-Date.now();
   if(remain<=0){
     if(state==="countdown"||state==="review")goFireworks(false);
     return;
   }
+  checkAllReady();
   var f=fmtRemain(remain);
   if(f.d===0){
     uDBox.style.display="none";
