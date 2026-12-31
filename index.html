@@ -90,10 +90,16 @@ canvas{position:fixed;inset:0;display:block;}
 }
 .num{
   font-size:clamp(40px,12vw,94px);font-weight:200;line-height:1.05;text-align:center;
-  background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 48%,#ffc94d 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+  color:#ffe9a8; /* 兜底：不支持渐变文字时显示纯金色 */
   filter:drop-shadow(0 0 20px rgba(255,205,90,.4));
   font-variant-numeric:tabular-nums;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .num{
+    background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 48%,#ffc94d 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
 }
 .lab{text-align:center;margin-top:clamp(6px,1.6vw,12px);font-size:12px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,255,255,.5);}
 .sep{
@@ -183,10 +189,16 @@ canvas{position:fixed;inset:0;display:block;}
 #zeroOverlay.active{opacity:1;}
 .big2027{
   font-size:clamp(64px,24vw,170px);font-weight:200;line-height:1.05;text-align:center;
-  background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 45%,#ffb84d 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+  color:#ffe9a8;
   filter:drop-shadow(0 0 34px rgba(255,190,80,.55));
   animation:popIn 1.1s cubic-bezier(.18,1.35,.32,1) both;animation-delay:.25s;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .big2027{
+    background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 45%,#ffb84d 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
 }
 .bigHappy{
   margin-top:2vh;font-size:clamp(17px,5.2vw,26px);font-weight:300;letter-spacing:.65em;text-indent:.65em;
@@ -225,9 +237,15 @@ canvas{position:fixed;inset:0;display:block;}
 .fn-over{font-size:11px;letter-spacing:.4em;text-indent:.4em;color:var(--gold);opacity:.75;}
 .fn-title{
   margin-top:14px;font-size:clamp(30px,8.4vw,54px);font-weight:200;line-height:1.35;padding:0 18px;
-  background:linear-gradient(180deg,#fff 0%,#ffe9a8 50%,#ffc94d 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+  color:#ffe9a8;
   filter:drop-shadow(0 0 22px rgba(255,205,90,.38));
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .fn-title{
+    background:linear-gradient(180deg,#fff 0%,#ffe9a8 50%,#ffc94d 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
 }
 .fn-sub{margin-top:12px;font-size:15px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.6);}
 .gallery{
@@ -1492,9 +1510,10 @@ function fmtRemain(ms){
   var mi=Math.floor(s/60);s-=mi*60;
   return {d:d,h:h,m:mi,s:s};
 }
-var allReady=false;
+var allReady=false,bootTime=Date.now();
 function checkAllReady(){
-  if(!allReady&&photosReady()&&seasonsReady()){
+  /* 图片全部就绪，或最多等 12 秒（超时先开始，图片到了再补上） */
+  if(!allReady&&(photosReady()&&seasonsReady()||Date.now()-bootTime>12000)){
     allReady=true;
     stateAt=Date.now();
     $("#loading").classList.add("gone");
