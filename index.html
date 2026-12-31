@@ -51,6 +51,8 @@ canvas{position:fixed;inset:0;display:block;}
 .stage.active{opacity:1;pointer-events:auto;transform:none;}
 .stage.scrollable{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .stage.scrollable .scroll-inner{margin:auto 0;width:100%;}
+/* 去倒计时：开场只留四季场景 */
+.no-clock .cd-title,.no-clock .cd-sub,.no-clock .clock,.no-clock .yearbar-wrap,.no-clock .cd-foot{display:none;}
 
 /* ---------- sound ---------- */
 #soundBtn{
@@ -432,7 +434,7 @@ canvas{position:fixed;inset:0;display:block;}
 <button id="soundBtn" aria-label="声音开关">🔇</button>
 <div id="soundHint">轻触开启跨年音效</div>
 
-<section id="stageCountdown" class="stage active">
+<section id="stageCountdown" class="stage active no-clock">
   <div class="cd-title">距离 2027 年 还有</div>
   <div class="cd-sub">W C · 跨 年 之 夜</div>
   <div class="clock">
@@ -1521,12 +1523,9 @@ function checkAllReady(){
   }
 }
 function tick(){
-  var remain=targetTime-Date.now();
-  if(remain<=0){
-    if(state==="countdown"||state==="review")goFireworks(false);
-    return;
-  }
   checkAllReady();
+  var remain=targetTime-Date.now();
+  if(remain<=0)remain=0;
   var f=fmtRemain(remain);
   if(f.d===0){
     uDBox.style.display="none";
