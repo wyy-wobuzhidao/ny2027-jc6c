@@ -509,7 +509,7 @@ var DPR=Math.min(window.devicePixelRatio||1,1.5);
 var rand=function(a,b){return a+Math.random()*(b-a);};
 function sizeCanvas(c){c.width=W()*DPR;c.height=H()*DPR;c.getContext("2d").setTransform(DPR,0,0,DPR,0,0);}
 
-var PHOTOS=["img/photo1.jpg","img/photo2.jpg","img/photo3.jpg","img/photo4.jpg"];
+var PHOTOS=["https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo1.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo2.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo3.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo4.jpg"];
 var ROTS=[-2.6,1.9,-1.6,2.4];
 var GALLERY_ROTS=[-6,4,-3.5,5.5];
 
@@ -735,7 +735,7 @@ function drawBg(){
 /* ============ 四季场景绘制（真实风景照片 + 缓慢推镜 + 季节粒子） ============ */
 var seasonImgs=[],seasonCache=[null,null,null,null];
 (function(){
-  var urls=["img/spring.jpg","img/summer.jpg","img/autumn.jpg","img/winter.jpg"];
+  var urls=["https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/spring.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/summer.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/autumn.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/winter.jpg"];
   for(var si3=0;si3<urls.length;si3++){
     (function(i){
       var im=new Image();
