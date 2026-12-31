@@ -45,8 +45,7 @@ canvas{position:fixed;inset:0;display:block;}
 #soundBtn{
   position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:60;
   width:46px;height:46px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.22);background:rgba(10,14,40,.5);
   font-size:21px;line-height:1;cursor:pointer;color:#fff;
   display:flex;align-items:center;justify-content:center;
 }
@@ -71,9 +70,8 @@ canvas{position:fixed;inset:0;display:block;}
 }
 .clock{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,1.6vw,14px);}
 .unit{
-  background:rgba(255,255,255,.05);
+  background:rgba(10,14,40,.45);
   border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-radius:clamp(14px,3.5vw,22px);
   padding:clamp(12px,3.4vw,24px) clamp(8px,2.4vw,18px) clamp(8px,2.2vw,14px);
   min-width:clamp(60px,16.5vw,128px);
@@ -118,8 +116,8 @@ canvas{position:fixed;inset:0;display:block;}
 .review-year{font-size:22px;font-weight:200;letter-spacing:.42em;color:var(--gold);}
 .review-count{
   font-size:12px;letter-spacing:.06em;color:rgba(255,255,255,.75);
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
-  padding:6px 12px;border-radius:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:rgba(10,14,40,.5);border:1px solid rgba(255,255,255,.15);
+  padding:6px 12px;border-radius:16px;
   font-variant-numeric:tabular-nums;
 }
 .blur-bg{
@@ -416,7 +414,7 @@ canvas{position:fixed;inset:0;display:block;}
     <div class="yearbar"><div class="yearbar-fill" id="ybFill"></div><div class="yearbar-now" id="ybNow">✦</div></div>
     <div class="yearbar-lab"><span>2026</span><span>2027</span></div>
   </div>
-  <div class="cd-foot">2026 正在慢慢走完它的最后一程，稍后为你放映这一年的回忆</div>
+  <div class="cd-foot" id="cdFoot">2026 正在慢慢走完它的最后一程，稍后为你放映这一年的回忆</div>
 </section>
 
 <section id="stageReview" class="stage">
@@ -507,7 +505,7 @@ canvas{position:fixed;inset:0;display:block;}
 var $=function(s){return document.querySelector(s);};
 var W=function(){return window.innerWidth;};
 var H=function(){return window.innerHeight;};
-var DPR=Math.min(window.devicePixelRatio||1,2);
+var DPR=Math.min(window.devicePixelRatio||1,1.5);
 var rand=function(a,b){return a+Math.random()*(b-a);};
 function sizeCanvas(c){c.width=W()*DPR;c.height=H()*DPR;c.getContext("2d").setTransform(DPR,0,0,DPR,0,0);}
 
@@ -557,11 +555,18 @@ function makeGrad(){
 function initBg(){
   sizeCanvas(bg);makeGrad();
   stars=[];
-  var n=W()<480?150:240;
+  var n=W()<480?100:170;
   for(var i=0;i<n;i++)stars.push({nx:Math.random(),ny:Math.random()*.92,r:rand(.4,1.9),ph:rand(0,6.28),sp:rand(.4,1.6),a:rand(.4,1)});
   neb=[];
   var nebN=W()<480?2:3;
-  for(var j=0;j<nebN;j++)neb.push({nx:rand(.1,.9),ny:rand(.15,.85),r:rand(.22,.42),c:Math.random()<.5?"120,80,220":"200,120,60",dx:rand(-.00012,.00012),dy:rand(-.0001,.0001)});
+  for(var j=0;j<nebN;j++){
+    var nb={nx:rand(.1,.9),ny:rand(.15,.85),r:rand(.22,.42),c:Math.random()<.5?"120,80,220":"200,120,60"};
+    var ng=bgx.createRadialGradient(nb.nx*W(),nb.ny*H(),0,nb.nx*W(),nb.ny*H(),nb.r*W());
+    ng.addColorStop(0,"rgba("+nb.c+",.09)");
+    ng.addColorStop(1,"rgba("+nb.c+",0)");
+    nb.g=ng;
+    neb.push(nb);
+  }
   /* 雪花 */
   snow=[];
   var sn=W()<480?26:40;
@@ -597,13 +602,7 @@ function drawBg(){
   var k;
   for(k=0;k<neb.length;k++){
     var b=neb[k];
-    b.nx+=b.dx;b.ny+=b.dy;
-    if(b.nx<-.1||b.nx>1.1)b.dx=-b.dx;
-    if(b.ny<-.1||b.ny>1.1)b.dy=-b.dy;
-    var g=bgx.createRadialGradient(b.nx*W(),b.ny*H(),0,b.nx*W(),b.ny*H(),b.r*W());
-    g.addColorStop(0,"rgba("+b.c+",.09)");
-    g.addColorStop(1,"rgba("+b.c+",0)");
-    bgx.fillStyle=g;
+    bgx.fillStyle=b.g;
     bgx.fillRect(0,0,W(),H());
   }
   /* ---- 四季更替场景（倒计时阶段，12秒内春→夏→秋→冬） ---- */
@@ -734,34 +733,42 @@ function drawBg(){
 }
 
 /* ============ 四季场景绘制（真实风景照片 + 缓慢推镜 + 季节粒子） ============ */
-var seasonImgs=[];
+var seasonImgs=[],seasonCache=[null,null,null,null];
 (function(){
   var urls=["img/spring.jpg","img/summer.jpg","img/autumn.jpg","img/winter.jpg"];
   for(var si3=0;si3<urls.length;si3++){
     (function(i){
       var im=new Image();
-      im.onload=function(){seasonImgs[i]=im;};
+      im.onload=function(){
+        seasonImgs[i]=im;
+        /* 预渲染缓存：照片+暗化渐变烘焙进离屏画布，逐帧只做一次 drawImage */
+        var c=document.createElement("canvas");
+        var cw=1024,ch=Math.round(1024*im.naturalHeight/im.naturalWidth);
+        c.width=cw;c.height=ch;
+        var cx2=c.getContext("2d");
+        cx2.drawImage(im,0,0,cw,ch);
+        var og=cx2.createLinearGradient(0,0,0,ch);
+        og.addColorStop(0,"rgba(5,8,26,.5)");
+        og.addColorStop(.55,"rgba(5,8,26,.26)");
+        og.addColorStop(1,"rgba(5,8,26,.76)");
+        cx2.fillStyle=og;cx2.fillRect(0,0,cw,ch);
+        seasonCache[i]=c;
+      };
       im.src=urls[i];
     })(si3);
   }
 })();
 function drawSeasonPhoto(idx,a){
-  var img=seasonImgs[idx];
-  if(!img||!img.complete||!img.naturalWidth)return;
+  var img=seasonCache[idx];
+  if(!img)return;
   var frac=(Date.now()-stateAt)/1000/3;
   frac-=Math.floor(frac);
   var s=1.04+frac*.07; /* 缓慢推近 */
-  var sc=Math.max(W()/img.naturalWidth,H()/img.naturalHeight)*s;
-  var dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+  var sc=Math.max(W()/img.width,H()/img.height)*s;
+  var dw=img.width*sc,dh=img.height*sc;
   bgx.globalAlpha=a;
   bgx.drawImage(img,(W()-dw)/2,(H()-dh)/2,dw,dh);
   bgx.globalAlpha=1;
-  /* 暗化渐变：保证时钟清晰可读 */
-  var og=bgx.createLinearGradient(0,0,0,H());
-  og.addColorStop(0,"rgba(5,8,26,.5)");
-  og.addColorStop(.55,"rgba(5,8,26,.26)");
-  og.addColorStop(1,"rgba(5,8,26,.76)");
-  bgx.fillStyle=og;bgx.fillRect(0,0,W(),H());
 }
 /* 春：樱花 + 飞花瓣 */
 function drawSpring(a){
@@ -1469,7 +1476,8 @@ function tick(){
     $("#reviewCount").textContent="距离 2027 · "+(rf.d>0?rf.d+"天 ":"")+pad(rf.h)+":"+pad(rf.m)+":"+pad(rf.s);
   }
   if(state==="countdown"&&Date.now()-stateAt>12000){
-    goReview();
+    if(photosReady()){goReview();}
+    else{$("#cdFoot").textContent="照片加载中，请稍候…";}
   }
 }
 setInterval(tick,200);tick();
@@ -1481,8 +1489,15 @@ for(var pi=0;pi<PHOTOS.length;pi++){
   (function(i){
     var im=new Image();
     im.onload=function(){preloaded[i]=true;};
+    im.onerror=function(){preloaded[i]=true;};
     im.src=PHOTOS[i];
   })(pi);
+}
+function photosReady(){
+  for(var i=0;i<PHOTOS.length;i++){
+    if(!preloaded[i])return false;
+  }
+  return true;
 }
 var dotsBox=$("#rvDots");
 for(var di=0;di<PHOTOS.length;di++){
