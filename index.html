@@ -528,6 +528,22 @@ function sizeCanvas(c){c.width=W()*DPR;c.height=H()*DPR;c.getContext("2d").setTr
 var PHOTOS=["https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo1.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo2.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo3.jpg","https://testingcf.jsdelivr.net/gh/wyy-wobuzhidao/ny2027-jc6c@main/img/photo4.jpg"];
 var ROTS=[-2.6,1.9,-1.6,2.4];
 var GALLERY_ROTS=[-6,4,-3.5,5.5];
+/* 照片预加载（必须早于 tick 使用） */
+var preloaded=[];
+for(var pi=0;pi<PHOTOS.length;pi++){
+  (function(i){
+    var im=new Image();
+    im.onload=function(){preloaded[i]=true;};
+    im.onerror=function(){preloaded[i]=true;};
+    im.src=PHOTOS[i];
+  })(pi);
+}
+function photosReady(){
+  for(var i=0;i<PHOTOS.length;i++){
+    if(!preloaded[i])return false;
+  }
+  return true;
+}
 
 /* ============ background: night sky ============ */
 var bg=$("#bg"),bgx=bg.getContext("2d");
@@ -1518,21 +1534,6 @@ setInterval(tick,200);tick();
 
 /* ============ review ============ */
 var rvImg=$("#rvImg"),frameEl=$("#frame"),blurBgEl=$("#blurBg");
-var preloaded=[];
-for(var pi=0;pi<PHOTOS.length;pi++){
-  (function(i){
-    var im=new Image();
-    im.onload=function(){preloaded[i]=true;};
-    im.onerror=function(){preloaded[i]=true;};
-    im.src=PHOTOS[i];
-  })(pi);
-}
-function photosReady(){
-  for(var i=0;i<PHOTOS.length;i++){
-    if(!preloaded[i])return false;
-  }
-  return true;
-}
 var dotsBox=$("#rvDots");
 for(var di=0;di<PHOTOS.length;di++){
   var d=document.createElement("i");
